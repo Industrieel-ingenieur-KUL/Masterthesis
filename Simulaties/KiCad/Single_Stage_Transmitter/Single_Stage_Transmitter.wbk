@@ -5,7 +5,7 @@
     {
       "analysis": "TRAN",
       "commands": [
-        ".tran 1500p 600u 0 1500p\n\n.save v(/OUT) v(/Base) v(/Collector)",
+        ".tran 1.5n 600u 0 1.5n uic",
         ".kicad adjustpaths",
         ".save all",
         ".probe alli",
@@ -33,6 +33,20 @@
         },
         {
           "color": "rgb(55, 126, 184)",
+          "cursor1": {
+            "position": 0.0004006380188501404,
+            "x_format": "3~s",
+            "y_format": "3~V"
+          },
+          "cursor2": {
+            "position": 0.00040064496183990684,
+            "x_format": "3~s",
+            "y_format": "3~V"
+          },
+          "cursorD": {
+            "x_format": "3~s",
+            "y_format": "3~V"
+          },
           "signal": "V(/OUT)",
           "trace_type": 257
         }

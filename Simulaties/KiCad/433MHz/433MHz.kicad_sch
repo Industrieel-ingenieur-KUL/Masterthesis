@@ -3067,7 +3067,7 @@
 				)
 			)
 		)
-		(property "Sim.Library" "C:\\Users\\larsd\\Documents\\school\\kul 1ste\\kul_3de\\Masterthesis\\KiCad\\Single_Stage_Transmitter\\rfnpn.lib"
+		(property "Sim.Library" "rfnpn.lib"
 			(at 113.03 76.2 0)
 			(hide yes)
 			(show_name no)

@@ -2,3 +2,44 @@
 **/Single_Stage_Transmitter/*.py
 **/Ltspice_sim/
 *.zip
+
+# Byte-compiled bestanden en Python-omgevingen
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Simulatie-uitvoer en grote data (blijft lokaal staan)
+sim_results/
+*.npz
+*.raw
+*.tmp
+_ngspice_out.txt
+ngspice.log
+run.log
+session.log
+summary.csv
+overview.html
+
+# Eventuele KiCad / EDA tijdelijke bestanden
+*.bak
+*.bkp
+*.lck
+*-backups/
+_autosave-*
+
+# Editor- en OS-bestanden
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Lokale ngspice-installatie (blijft lokaal staan)
+Spice64/
+spice64/

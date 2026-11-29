@@ -1,0 +1,94 @@
+{
+  "name": "default",
+  "title": "KiCad schematic",
+  "circuit_id": "cd30e21f",
+  "lib_path": "rfnpn.lib",
+  "temperature": 25,
+  "nominal_temperature": 25,
+  "params": {
+    "vcc_dc": 3.0,
+    "R3": 0.0,
+    "C2": 5.6e-07,
+    "R2": 200000.0,
+    "L1": 2e-07,
+    "C5": 2e-12,
+    "L2": 2.98e-07,
+    "Rs2": 25.0,
+    "C4": 5e-12,
+    "C3": 6e-12,
+    "Lm1": 5.4e-05,
+    "Cm1": 2.222e-14,
+    "Rs1": 50.0,
+    "C1": 3e-12,
+    "R1": 50000.0
+  },
+  "topology": {
+    "V1": [
+      "/Vcc",
+      "0"
+    ],
+    "R3": [
+      "/Vcc",
+      "/Vcc"
+    ],
+    "C2": [
+      "Net-_C4-Pad1_",
+      "0"
+    ],
+    "R2": [
+      "Net-_C4-Pad1_",
+      "/Vcc"
+    ],
+    "L1": [
+      "/Vcc",
+      "/OUT"
+    ],
+    "C5": [
+      "/OUT",
+      "Net-_C5-Pad2_"
+    ],
+    "L2": [
+      "/OUT",
+      "/Collector"
+    ],
+    "Rs2": [
+      "0",
+      "Net-_C5-Pad2_"
+    ],
+    "XQ1": [
+      "/Base",
+      "0",
+      "/Collector",
+      "BFR181W"
+    ],
+    "C4": [
+      "/Base",
+      "0"
+    ],
+    "C3": [
+      "/OUT",
+      "/Collector"
+    ],
+    "Lm1": [
+      "/Base",
+      "Net-_Cm1-Pad1_"
+    ],
+    "Cm1": [
+      "Net-_Cm1-Pad1_",
+      "Net-_Cm1-Pad2_"
+    ],
+    "Rs1": [
+      "Net-_Cm1-Pad2_",
+      "/Collector"
+    ],
+    "C1": [
+      "/Collector",
+      "/Base"
+    ],
+    "R1": [
+      "Net-_C4-Pad1_",
+      "/Base"
+    ]
+  },
+  "updated": "2026-11-29T16:22:26"
+}
