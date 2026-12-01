@@ -1,11 +1,19 @@
 {
   "custom_cursors": 2,
+<<<<<<< Updated upstream:Simulaties/KiCad/240MHz/240MHz.wbk
   "last_sch_text_sim_command": "",
+=======
+  "last_sch_text_sim_command": ".tran 1n 2m 0 500p uic\n\n.save v(/OUT) v(/Base) v(/Collector)",
+>>>>>>> Stashed changes:KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.wbk
   "tabs": [
     {
       "analysis": "TRAN",
       "commands": [
+<<<<<<< Updated upstream:Simulaties/KiCad/240MHz/240MHz.wbk
         ".tran 200p 400u 20u 200p uic",
+=======
+        ".tran 1.5n 2.5m 0 1.5n uic",
+>>>>>>> Stashed changes:KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.wbk
         ".kicad adjustpaths",
         ".save all",
         ".probe alli",
@@ -18,6 +26,7 @@
         "right": 160,
         "top": 30
       },
+<<<<<<< Updated upstream:Simulaties/KiCad/240MHz/240MHz.wbk
       "measurements": [
         {
           "expr": "AVG P(Ra1)",
@@ -28,6 +37,9 @@
           "format": "3~W"
         }
       ],
+=======
+      "measurements": [],
+>>>>>>> Stashed changes:KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.wbk
       "showGrid": true,
       "traces": [
         {
@@ -37,9 +49,23 @@
         },
         {
           "color": "rgb(228, 26, 28)",
+<<<<<<< Updated upstream:Simulaties/KiCad/240MHz/240MHz.wbk
           "signal": "V(/OUT)",
+=======
+          "signal": "V(/Collector)",
+>>>>>>> Stashed changes:KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.wbk
           "trace_type": 257
         }
+      ]
+    },
+    {
+      "analysis": "OP",
+      "commands": [
+        ".op",
+        ".kicad adjustpaths",
+        ".save all",
+        ".probe alli",
+        ".probe allp"
       ]
     }
   ],

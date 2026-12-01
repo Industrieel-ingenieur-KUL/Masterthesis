@@ -725,7 +725,7 @@
         "uuid": "2688bd9c-c39c-4a29-8195-973e7622281f"
       }
     ],
-    "used_designators": "R1-3,#GND1,I1,Y1,Q1,C1-6,AE1,L1-3,V1,CC1,Cm1,Rs1-2,Lm1",
+    "used_designators": "R1-6,#GND1-2,I1,Y1-2,Q1-2,C1-10,AE1,L1-4,V1-2,CC1,Cm1-2,Rs1-4,Lm1-2",
     "variants": []
   },
   "sheets": [
