@@ -437,7 +437,7 @@
         "uuid": "605fd09e-dd9b-4998-a1db-d1fd155cfdf9"
       }
     ],
-    "used_designators": "L2-3,C5,Rs2,Ls2",
+    "used_designators": "CS2,L2-3,C5,Rs2-3,Ls2",
     "variants": []
   },
   "sheets": [

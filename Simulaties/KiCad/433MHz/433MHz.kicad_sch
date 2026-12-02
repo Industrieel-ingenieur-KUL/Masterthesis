@@ -1971,7 +1971,7 @@
 				)
 			)
 		)
-		(property "Value" "17.5"
+		(property "Value" "25"
 			(at 105.41 55.88 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2296,7 +2296,7 @@
 				)
 			)
 		)
-		(property "Value" "47k"
+		(property "Value" "10k"
 			(at 77.47 72.39 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2699,7 +2699,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "62k"
+		(property "Value" "60k"
 			(at 71.12 67.3099 0)
 			(show_name no)
 			(do_not_autoplace no)

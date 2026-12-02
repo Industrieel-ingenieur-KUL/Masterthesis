@@ -1,19 +1,11 @@
 {
   "custom_cursors": 2,
-<<<<<<< Updated upstream:Simulaties/KiCad/240MHz/240MHz.wbk
   "last_sch_text_sim_command": "",
-=======
-  "last_sch_text_sim_command": ".tran 1n 2m 0 500p uic\n\n.save v(/OUT) v(/Base) v(/Collector)",
->>>>>>> Stashed changes:KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.wbk
   "tabs": [
     {
       "analysis": "TRAN",
       "commands": [
-<<<<<<< Updated upstream:Simulaties/KiCad/240MHz/240MHz.wbk
-        ".tran 200p 400u 20u 200p uic",
-=======
-        ".tran 1.5n 2.5m 0 1.5n uic",
->>>>>>> Stashed changes:KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.wbk
+        ".tran 1n 600u 0 1n uic",
         ".kicad adjustpaths",
         ".save all",
         ".probe alli",
@@ -23,49 +15,46 @@
       "margins": {
         "bottom": 45,
         "left": 70,
-        "right": 160,
+        "right": 70,
         "top": 30
       },
-<<<<<<< Updated upstream:Simulaties/KiCad/240MHz/240MHz.wbk
       "measurements": [
         {
           "expr": "AVG P(Ra1)",
           "format": "3~W"
-        },
-        {
-          "expr": "PP P(Ra1)",
-          "format": "3~W"
         }
       ],
-=======
-      "measurements": [],
->>>>>>> Stashed changes:KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.wbk
       "showGrid": true,
       "traces": [
         {
-          "color": "rgb(55, 126, 184)",
-          "signal": "V(/Base)",
-          "trace_type": 257
+          "color": "rgb(152, 78, 163)",
+          "signal": "I(Ls1)",
+          "trace_type": 258
+        },
+        {
+          "color": "rgb(255, 127, 0)",
+          "signal": "I(Ls2)",
+          "trace_type": 258
         },
         {
           "color": "rgb(228, 26, 28)",
-<<<<<<< Updated upstream:Simulaties/KiCad/240MHz/240MHz.wbk
-          "signal": "V(/OUT)",
-=======
-          "signal": "V(/Collector)",
->>>>>>> Stashed changes:KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.wbk
+          "cursor1": {
+            "position": 6.645210788620114e-06,
+            "x_format": "3~s",
+            "y_format": "3~V"
+          },
+          "cursor2": {
+            "position": 6.649737569197732e-06,
+            "x_format": "3~s",
+            "y_format": "3~V"
+          },
+          "cursorD": {
+            "x_format": "3~s",
+            "y_format": "3~V"
+          },
+          "signal": "V(/collector)",
           "trace_type": 257
         }
-      ]
-    },
-    {
-      "analysis": "OP",
-      "commands": [
-        ".op",
-        ".kicad adjustpaths",
-        ".save all",
-        ".probe alli",
-        ".probe allp"
       ]
     }
   ],
