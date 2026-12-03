@@ -3152,7 +3152,7 @@
 			)
 		)
 		(property "Value" "PULSE(0 3 0 1n 1n 1 2)"
-			(at 20.828 69.85 0)
+			(at 23.368 62.738 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

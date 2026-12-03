@@ -25,7 +25,7 @@ Currently, three visual tracking options are commonly used. The first is attachi
 
 The first technique is harmonic radar, which utilizes a lightweight transponder (20~mg) featuring a passive diode that reflects the signal back to the receiver. Operating within the \gls{shf} band, these systems allow for miniature tag dimensions. Harmonic radar determines a target's position by processing the backscattered signal, where time delay indicates range and the angle of arrival provides the direction. Tracking the target across consecutive snapshots reveals both flight trajectory and velocity. The primary limitation of harmonic radar is its high susceptibility to clutter from nearby obstacles, such as dense vegetation or artificial structures, generally restricting reliable operation to open environments \cite{wangReviewFiveExisting2024}.
 
-The final approach is radio telemetry. This method involves mounting a miniature active radio transmitter (less than 200~mg) onto the hornet. The direction is determined using a handheld Yagi antenna, while distance can be found from the \gls{rssi}. The main constraint of radio telemetry lies in the significant design effort required to miniaturize the circuitry and power consumption. Nevertheless, its primary advantage is active signal transmission, which substantially simplifies signal detection and homing \cite{wangReviewFiveExisting2024}.
+The final approach is radio telemetry. This method involves mounting a miniature active radio transmitter (less than 160~mg) onto the hornet. The direction is determined using a handheld Yagi antenna, while distance can be found from the \gls{rssi}. The main constraint of radio telemetry lies in the significant design effort required to miniaturize the circuitry and power consumption. Nevertheless, its primary advantage is active signal transmission, which substantially simplifies signal detection and homing \cite{wangReviewFiveExisting2024}.
 
 \subsection{Method Comparison and Selection}
 
@@ -100,6 +100,6 @@ Table~\ref{tab:battery_comparison} shows different battery options with relevant
 
 \section{Conclusion}
 
-The literature review shows that Asian hornets pose an ecological, economic, and health threat, and an effective method of tracking their nests is essential to protect beehives and human health. While visual tracking and harmonic radar are limited by human eyesight and environmental clutter, the single-stage \gls{vhf} transmitter emerges as the optimal choice. It provides active signal broadcasting while remaining lightweight (<200~mg) with a minimal component count.
+The literature review shows that Asian hornets pose an ecological, economic, and health threat, and an effective method of tracking their nests is essential to protect beehives and human health. While visual tracking and harmonic radar are limited by human eyesight and environmental clutter, the single-stage \gls{vhf} transmitter emerges as the optimal choice. It provides active signal broadcasting while remaining lightweight (<160~mg) with a minimal component count.
 
 Building upon these findings, Chapter 3 details the circuit design, component selection, and SPICE simulations for the \gls{vhf} single-stage transmitter prototype.
