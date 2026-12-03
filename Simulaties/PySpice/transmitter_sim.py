@@ -12,8 +12,7 @@ GEHEUGEN- EN SNELHEIDSOPTIMALISATIES
     zonder een t=0 spanningsstap te veroorzaken.
 - Python leest het raw-bestand in blokken en reduceert het meteen tot een envelope (max/min per tijdvak)
     plus gemiddelden van de andere nodes. Het RAM-gebruik is daardoor onafhankelijk van de simulatielengte.
-- Een live schijf- en bestandsbewaker (max_raw_gb / min_free_disk_gb) stopt een uit de hand lopende
-    simulatie voordat de harde schijf volloopt.
+- Een live schijf-, RAM- en bestandsbewaker voorkomt dat parallelle runs het geheugen of de schijf overbelasten.
 """
 import csv
 import glob
@@ -86,6 +85,20 @@ class SimulationError(RuntimeError):
         super().__init__(msg)
         self.memory_related = memory_related
         self.fatal = fatal
+
+
+def _safe_remove(path: str, retries: int = 12, delay: float = 0.5) -> bool:
+    """Verwijder een bestand met retries tegen Windows file-locks (WinError 32 / antivirus)."""
+    for attempt in range(retries):
+        try:
+            if not os.path.exists(path):
+                return True
+            os.remove(path)
+            return True
+        except OSError:
+            if attempt + 1 < retries:
+                time.sleep(delay)
+    return not os.path.exists(path)
 
 
 def _snap_to_series(val, series=E12_SERIES) -> float:
@@ -328,7 +341,7 @@ def reduce_chunks(chunks, cols, out_name, start_time_s, end_time_s, block_s):
 class RFTransmitterCircuit:
     AUTO_N_TAU = 30
     AUTO_MIN_TOTAL = 500e-6
-    AUTO_MAX_TOTAL = 100e-3
+    AUTO_MAX_TOTAL = 50e-3
     _COMPONENT_ORDER = ("R3", "C4", "R2", "L1", "C5", "L2", "Rs2",
                         "C2", "C3", "Lm1", "Cm1", "Rs1", "C1", "R1")
 
@@ -348,9 +361,9 @@ class RFTransmitterCircuit:
         detail=True,
         output_mode="raw",
         max_points=DEFAULT_MAX_POINTS,
-        min_free_ram_gb=1.5,
-        min_free_disk_gb=1.0,
-        max_raw_gb=2.5,
+        min_free_ram_gb=2.5,
+        min_free_disk_gb=2.0,
+        max_raw_gb=12.0,
         retries=2,
         retry_delay_s=20,
         start_frac=DEFAULT_START_FRAC,
@@ -378,10 +391,12 @@ class RFTransmitterCircuit:
         self.retry_delay_s = retry_delay_s
         self.start_frac = float(start_frac)
         self.c2_ic_v = None if c2_ic_v is None else float(c2_ic_v)
-        self.max_workers = max_workers or max(1, (os.cpu_count() or 2) - 1)
+        self.max_workers = max_workers or max(1, (os.cpu_count() or 2) // 2)
 
         self._log_lock = threading.Lock()
         self._proc_lock = threading.Lock()
+        self._ram_lock = threading.Lock()
+        self._reserved_ram_bytes = 0
         self._procs = set()
         self._lib_cache = {}
         self._abort = threading.Event()     # gezet bij Ctrl+C: geen nieuwe sims meer starten
@@ -568,14 +583,14 @@ class RFTransmitterCircuit:
         return os.path.join(cdir, "runs", f"C2_{_c2_label(c2)}_{skey}")
 
     def _cleanup_stale_raw(self) -> int:
-        """Ruim achtergebleven data.raw / wrdata.txt in alle circuitmappen op."""
+        """Ruim achtergebleven data*.raw / wrdata*.txt in alle circuitmappen op."""
         reclaimed = 0
-        for fname in ("data.raw", "wrdata.txt", "_ngspice_out.txt"):
-            for p in glob.glob(os.path.join(self.results_root, "*", "runs", "*", fname)):
+        for pattern in ("data*.raw", "wrdata*.txt", "_ngspice_out*.txt"):
+            for p in glob.glob(os.path.join(self.results_root, "*", "runs", "*", pattern)):
                 try:
                     sz = os.path.getsize(p)
-                    os.remove(p)
-                    reclaimed += sz
+                    if _safe_remove(p, retries=4, delay=0.25):
+                        reclaimed += sz
                 except OSError:
                     pass
         if reclaimed > 1e6:
@@ -732,20 +747,51 @@ class RFTransmitterCircuit:
         end = self._planned_end(float(c2), time_scale, tmax_s, max_points)
         return (end / tmax_s) / float(np.median(speeds))
 
-    def _wait_for_ram(self, run_dir=None, max_wait_s=900):
-        """Wacht (indien psutil beschikbaar) tot er genoeg vrij RAM is voordat een simulatie start."""
+    @staticmethod
+    def _estimate_peak_ram_bytes(start_time_s, end_time_s, tmax_s, n_vars) -> int:
+        """Schat piek-RAM van ngspice: adaptieve stappen zijn ~3.5x fijner dan tmax_s."""
+        saved_span = max(0.0, float(end_time_s) - float(start_time_s))
+        est_internal_rows = (saved_span / max(float(tmax_s), 1e-12)) * 3.5
+        est_bytes = est_internal_rows * n_vars * 8 * 1.4 + 250_000_000
+        return int(min(est_bytes, 7.5e9))
+
+    def _acquire_ram_slot(self, est_ram_bytes: int, run_dir=None, max_wait_s=7200) -> int:
+        """
+        Voorkomt dat meerdere grote sims tegelijk starten en samen het RAM uitputten (pagefile-thrashing).
+        Geeft het gereserveerde aantal bytes terug (vrij te geven via _release_ram_slot).
+        """
         if psutil is None or not self.min_free_ram_gb:
-            return
-        need = self.min_free_ram_gb * 1e9
+            return 0
+        min_free_bytes = int(self.min_free_ram_gb * 1e9)
         t0, warned = time.time(), False
-        while psutil.virtual_memory().available < need and time.time() - t0 < max_wait_s:
+        while True:
             if self._abort.is_set():
                 raise RuntimeError("afgebroken door gebruiker")
+            with self._ram_lock:
+                avail = psutil.virtual_memory().available
+                # Reservering dekt vooral de opbouwfase; al lopende sims zitten al deels in `avail`
+                effective_avail = avail - int(0.65 * self._reserved_ram_bytes)
+                if effective_avail >= min_free_bytes + est_ram_bytes or self._reserved_ram_bytes == 0:
+                    self._reserved_ram_bytes += est_ram_bytes
+                    time.sleep(1.5)  # korte spreiding zodat opvolgende workers realistischer RAM zien
+                    return est_ram_bytes
+            if time.time() - t0 > max_wait_s:
+                with self._ram_lock:
+                    self._reserved_ram_bytes += est_ram_bytes
+                return est_ram_bytes
             if not warned:
-                self._log(f"Weinig vrij RAM ({psutil.virtual_memory().available/1e9:.1f} GB < "
-                          f"{self.min_free_ram_gb} GB): wacht met starten...", run_dir)
+                self._log(
+                    f"RAM-bescherming: vrij RAM {psutil.virtual_memory().available/1e9:.1f} GB "
+                    f"(nodig ~{(min_free_bytes + est_ram_bytes)/1e9:.1f} GB): wacht tot andere sim klaar is...",
+                    run_dir,
+                )
                 warned = True
             time.sleep(5)
+
+    def _release_ram_slot(self, reserved_bytes: int):
+        if reserved_bytes > 0:
+            with self._ram_lock:
+                self._reserved_ram_bytes = max(0, self._reserved_ram_bytes - reserved_bytes)
 
     def _check_disk(self, workdir, start_time_s, end_time_s, save_step_s, tmax_s, n_vars, run_dir=None):
         """Controleer vooraf of er genoeg schijfruimte vrij is voor deze specifieke run."""
@@ -755,7 +801,7 @@ class RFTransmitterCircuit:
             return
         eff_dt = min(float(save_step_s), float(tmax_s))
         saved_span = max(0.0, float(end_time_s) - float(start_time_s))
-        need = (saved_span / eff_dt) * n_vars * 8 * 1.25
+        need = (saved_span / eff_dt) * n_vars * 8 * 2.5
         min_free = self.min_free_disk_gb * 1e9
         if free < need + min_free:
             raise SimulationError(
@@ -764,10 +810,10 @@ class RFTransmitterCircuit:
                 fatal=True,
             )
 
-    def _run_ngspice(self, workdir, raw_mode, timeout_s):
-        cmd = [os.path.abspath(self.ngspice_exe), "-b", "sim.cir"]
-        out_log = os.path.join(workdir, "_ngspice_out.txt")
-        data_file = os.path.join(workdir, "data.raw" if raw_mode else "wrdata.txt")
+    def _run_ngspice(self, workdir, cir_name, data_name, out_log_name, timeout_s):
+        cmd = [os.path.abspath(self.ngspice_exe), "-b", cir_name]
+        out_log = os.path.join(workdir, out_log_name)
+        data_file = os.path.join(workdir, data_name)
         max_bytes = int(self.max_raw_gb * 1e9)
         min_free_bytes = int(self.min_free_disk_gb * 1e9)
 
@@ -829,10 +875,7 @@ class RFTransmitterCircuit:
         except OSError:
             combined_out = ""
         finally:
-            try:
-                os.remove(out_log)
-            except OSError:
-                pass
+            _safe_remove(out_log, retries=6, delay=0.25)
 
         if abort_reason:
             raise SimulationError(abort_reason, memory_related=True)
@@ -870,7 +913,8 @@ class RFTransmitterCircuit:
             t_start = frac * end_s
         return float(np.clip(t_start, 0.0, max(0.0, 0.9 * end_s)))
 
-    def _build_deck(self, p, end_time_s, start_time_s, save_step_s, tmax_s, nodes, uic, raw_mode, c2_ic_v=None):
+    def _build_deck(self, p, end_time_s, start_time_s, save_step_s, tmax_s, nodes, uic, raw_mode,
+                    data_name, c2_ic_v=None):
         vectors = " ".join(f"v({n})" for n in nodes)
         tran = f"tran {save_step_s} {end_time_s} {start_time_s} {tmax_s}{' uic' if uic else ''}"
         lines = [
@@ -885,7 +929,7 @@ class RFTransmitterCircuit:
                 ".control",
                 "set filetype=binary",
                 tran,
-                f"write data.raw {vectors}",
+                f"write {data_name} {vectors}",
                 "quit",
                 ".endc",
                 ".end",
@@ -895,7 +939,7 @@ class RFTransmitterCircuit:
                 ".control",
                 "set wr_singlescale",
                 tran,
-                f"wrdata wrdata.txt {vectors}",
+                f"wrdata {data_name} {vectors}",
                 "quit",
                 ".endc",
                 ".end",
@@ -945,8 +989,13 @@ class RFTransmitterCircuit:
 
         nodes = list(nodes)
         raw_mode = self.output_mode == "raw"
+
+        # Unieke bestandsnaam per poging voorkomt WinError 32 als Windows Defender een vorig bestand nog scant
+        tag = f"{os.getpid()}_{threading.get_ident()}_{time.monotonic_ns()}"
+        data_name = f"data_{tag}.raw" if raw_mode else f"wrdata_{tag}.txt"
+        out_log_name = f"_ngspice_out_{tag}.txt"
         deck = self._build_deck(p, end_time_s, start_time_s, save_step_s, tmax_s, nodes,
-                                uic, raw_mode, c2_ic_v=eff_ic)
+                                uic, raw_mode, data_name=data_name, c2_ic_v=eff_ic)
 
         tmpctx = None
         if run_dir is None:
@@ -956,19 +1005,24 @@ class RFTransmitterCircuit:
             workdir = run_dir
             os.makedirs(workdir, exist_ok=True)
 
-        raw_path = os.path.join(workdir, "data.raw")
-        txt_path = os.path.join(workdir, "wrdata.txt")
+        data_path = os.path.join(workdir, data_name)
+        reserved_ram = 0
         try:
             with open(os.path.join(workdir, "sim.cir"), "w", encoding="utf-8") as f:
                 f.write(deck)
-            for stale in (raw_path, txt_path):
-                if os.path.isfile(stale):
-                    os.remove(stale)
 
-            self._check_disk(workdir, start_time_s, end_time_s, save_step_s, tmax_s, len(nodes) + 1, run_dir)
-            self._wait_for_ram(run_dir)
+            # Probeer eventuele oudere achtergebleven tussenbestanden rustig op te ruimen zonder te crashen
+            for old_pat in ("data*.raw", "wrdata*.txt"):
+                for old_p in glob.glob(os.path.join(workdir, old_pat)):
+                    if os.path.abspath(old_p) != os.path.abspath(data_path):
+                        _safe_remove(old_p, retries=3, delay=0.2)
 
-            stdout, stderr, rc = self._run_ngspice(workdir, raw_mode, timeout_s)
+            n_vars = len(nodes) + 1
+            self._check_disk(workdir, start_time_s, end_time_s, save_step_s, tmax_s, n_vars, run_dir)
+            est_ram = self._estimate_peak_ram_bytes(start_time_s, end_time_s, tmax_s, n_vars)
+            reserved_ram = self._acquire_ram_slot(est_ram, run_dir)
+
+            stdout, stderr, rc = self._run_ngspice(workdir, "sim.cir", data_name, out_log_name, timeout_s)
             if run_dir is not None:
                 with open(os.path.join(workdir, "ngspice.log"), "a", encoding="utf-8") as f:
                     f.write(f"===== {datetime.now().isoformat(timespec='seconds')} "
@@ -976,35 +1030,33 @@ class RFTransmitterCircuit:
                             f"ic={eff_ic} uic={uic} mode={self.output_mode} rc={rc} =====\n")
                     f.write(stdout + "\n" + stderr + "\n")
 
-            out_file = raw_path if raw_mode else txt_path
-            if rc != 0 or not os.path.isfile(out_file):
+            if rc != 0 or not os.path.isfile(data_path):
                 tail = (stdout[-1500:] + "\n" + stderr[-1500:]).strip()
                 raise SimulationError(f"Simulatie mislukt (rc={rc}).\n{tail}",
                                       memory_related=self._memory_related(stdout + stderr, rc))
 
             if raw_mode:
-                names, n_vars, offset, n_rows = read_raw_header(raw_path)
+                names, n_vars_raw, offset, n_rows = read_raw_header(data_path)
                 cols = {"time": 0}
                 for n in nodes:
                     key = f"v({n})".lower()
                     if key not in names:
                         raise SimulationError(f"Vector {key} ontbreekt in raw-bestand. Aanwezig: {names}", fatal=True)
                     cols[n] = names.index(key)
-                chunks = iter_raw_chunks(raw_path, n_vars, offset, n_rows)
+                chunks = iter_raw_chunks(data_path, n_vars_raw, offset, n_rows)
             else:
-                chunks, cols = self._wrdata_chunks(txt_path, nodes)
+                chunks, cols = self._wrdata_chunks(data_path, nodes)
 
             data, n_rows, block = reduce_chunks(chunks, {n: cols[n] for n in nodes}, nodes[0],
                                                 start_time_s, end_time_s, env_block_s)
         finally:
-            for tmp in (raw_path, txt_path):          # grote tussenbestanden altijd opruimen
+            self._release_ram_slot(reserved_ram)
+            _safe_remove(data_path, retries=12, delay=0.5)
+            if tmpctx:
                 try:
-                    if os.path.isfile(tmp):
-                        os.remove(tmp)
+                    tmpctx.cleanup()
                 except OSError:
                     pass
-            if tmpctx:
-                tmpctx.cleanup()
 
         return data, {
             "n_points": int(n_rows),
@@ -1045,12 +1097,14 @@ class RFTransmitterCircuit:
                     use_initial_condition=uic, run_dir=rdir,
                     env_block_s=env_block_s, max_points=max_points,
                 )
-            except SimulationError as e:
+            except (SimulationError, PermissionError) as e:
                 last = e
-                if e.fatal or attempt >= self.retries or self._abort.is_set():
+                fatal = getattr(e, "fatal", False)
+                mem_rel = getattr(e, "memory_related", isinstance(e, PermissionError))
+                if fatal or attempt >= self.retries or self._abort.is_set():
                     break
                 wait_s = self.retry_delay_s * (attempt + 1)
-                kind = "geheugen/crash" if e.memory_related else "fout"
+                kind = "geheugen/crash" if mem_rel else "fout"
                 first_line = str(e).splitlines()[0][:140]
                 self._log(f"C2={_c2_label(c2)}: simulatie mislukt ({kind}: {first_line}); "
                           f"nieuwe poging {attempt + 2}/{self.retries + 1} over {wait_s}s", rdir)
@@ -1487,7 +1541,7 @@ if __name__ == "__main__":
     CIRCUIT_NAME = None      # bv. "default" om uit `circuits/` te laden; None = hieronder instellen
     SAVE_AS = "default"      # bewaar het actieve circuit in `circuits/<SAVE_AS>.json`; None = niet opslaan
 
-    N_RUNS = 25               # aantal simulaties; bij >= E24_THRESHOLD wordt eerst E12 en daarna E24 gekozen
+    N_RUNS = 100               # aantal simulaties; bij >= E24_THRESHOLD wordt eerst E12 en daarna E24 gekozen
     C2_MIN = DEFAULT_C2_MIN  # 5pF
     C2_MAX = DEFAULT_C2_MAX  # 100nF
     E24_THRESHOLD = DEFAULT_E24_THRESHOLD
@@ -1496,7 +1550,7 @@ if __name__ == "__main__":
     LIB_PATH = r"rfnpn.lib"
     NGSPICE_EXE = r"Spice64\bin\ngspice.exe"
     RESULTS_ROOT = "sim_results"
-    MAX_WORKERS = None          # None = aantal cores - 1
+    MAX_WORKERS = 6          # 6 voorkomt RAM-uitputting/pagefile-thrashing bij grote C2-waarden
     TIME_SCALE = None        # None = standaard; 2 = dubbele simulatieduur
     TMAX = DEFAULT_TMAX
     SAVE_STEP = DEFAULT_SAVE_STEP
@@ -1510,9 +1564,9 @@ if __name__ == "__main__":
     # --- Geheugen & schijfbeveiliging ---
     OUTPUT_MODE = "raw"      # "raw" = streamen naar schijf (aanbevolen); "wrdata" = oude tekstdump (veel RAM)
     MAX_POINTS = DEFAULT_MAX_POINTS   # max. tijdstappen per sim (70M ~ 105 ms bij TMAX=1.5ns)
-    MIN_FREE_RAM_GB = 1.5    # wacht met starten tot zoveel RAM vrij is (vereist psutil)
-    MIN_FREE_DISK_GB = 1.0   # stop simulatie als vrije schijfruimte onder deze grens zakt
-    MAX_RAW_GB = 2.5         # max. grootte van 1 tijdelijk data.raw bestand
+    MIN_FREE_RAM_GB = 2.5    # wacht met starten tot zoveel RAM + geschatte sim-RAM vrij is (vereist psutil)
+    MIN_FREE_DISK_GB = 2.0   # stop simulatie als vrije schijfruimte onder deze grens zakt
+    MAX_RAW_GB = 12.0        # max. grootte van 1 tijdelijk data.raw bestand (grote C2's halen 3-6 GB)
     RETRIES = 2              # extra pogingen als ngspice crasht/faalt
     OVERRIDES = {}           # bv. {"R1": 50e3, "C4": 5e-12} (geeft nieuw circuit-ID)
     # =============================================================

@@ -2735,11 +2735,15 @@
 				(justify left)
 			)
 		)
+<<<<<<< Updated upstream
 <<<<<<< Updated upstream:Simulaties/KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.kicad_sch
 		(property "Value" "5p"
 =======
 		(property "Value" "1n"
 >>>>>>> Stashed changes:KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.kicad_sch
+=======
+		(property "Value" "10n"
+>>>>>>> Stashed changes
 			(at 78.74 81.2799 0)
 			(show_name no)
 			(do_not_autoplace no)

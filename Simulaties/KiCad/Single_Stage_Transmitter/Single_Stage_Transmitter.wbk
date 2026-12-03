@@ -5,7 +5,7 @@
     {
       "analysis": "TRAN",
       "commands": [
-        ".tran 1.5n 600u 0 1.5n uic",
+        ".tran 1.5n 4m 0 1.5n uic",
         ".kicad adjustpaths",
         ".save all",
         ".probe alli",
