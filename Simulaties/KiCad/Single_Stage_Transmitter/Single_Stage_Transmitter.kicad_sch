@@ -1308,18 +1308,17 @@
 			(embedded_fonts no)
 		)
 	)
-	(text ".tran 1.5n 2.5m 0 1.5n uic\nL2 /OUT /Collector 150n\nR1 Net-_C4-Pad1_ /Base 1k\nC4 Net-_C4-Pad1_ 0 6n\nC6 /Vcc 0 600n\nV1 /Vcc 0 DC 3 \nR2 Net-_C4-Pad1_ /Vcc 2k\nCm1 Net-_Cm1-Pad1_ Net-_Cm1-Pad2_ 0.49f\nLm1 /Base Net-_Cm1-Pad1_ 2.3m\nRs1 Net-_Cm1-Pad2_ /Collector 180\nC2 /Base 0 2.2p\nL1 /Vcc /OUT 100n\nC3 /OUT /Collector 15p\nXQ1 /Base 0 /Collector BFR181W\nC1 /Collector /Base 0.62p\n.end\n"
-		(exclude_from_sim yes)
-		(at 225.806 70.104 0)
+	(text "5.4mH\n0.2222f\n"
+		(exclude_from_sim no)
+		(at 103.378 46.228 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
 		)
-		(uuid "163fcbeb-971e-4f9f-bec2-71d8f5981a33")
+		(uuid "3c8cee24-6c5a-432a-a5f1-4e0c8735fc96")
 	)
-	(text ".tran 1n 2m 0 500p uic\n\n.save v(/OUT) v(/Base) v(/Collector)"
+	(text ".tran 1500p 600u 0 1500p\n\n.save v(/OUT) v(/Base) v(/Collector)"
 		(exclude_from_sim no)
 		(at 57.15 96.012 0)
 		(effects
@@ -1330,28 +1329,11 @@
 		)
 		(uuid "60b933fc-a609-40a0-bdf4-10a77ddaa3f5")
 	)
-	(text "Working components\n\n//.tran 1500p 6000u 0 1500p\nR3 /Vcc /Vcc 0\nV1 /Vcc 0 DC 3 \nC4 Net-_C4-Pad1_ 0 580n\nR2 Net-_C4-Pad1_ /Vcc 200k\nR1 Net-_C4-Pad1_ /Base 50k\nL1 /Vcc /OUT 200n\nRs2 0 Net-_C5-Pad2_ 25\nL2 /OUT /Collector 298n\nC5 /OUT Net-_C5-Pad2_ 2p\nRs1 Net-_Cm1-Pad2_ /Collector 50\nCm1 Net-_Cm1-Pad1_ Net-_Cm1-Pad2_ 22.22f\nXQ1 /Base 0 /Collector BFR181W\nC2 /Base 0 5p\nC3 /OUT /Collector 6p\nC1 /Collector /Base 3p\n.end\n"
-		(exclude_from_sim yes)
-		(at 172.466 68.58 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "8e77d7fa-2ae2-400d-9c66-f287dd727d48")
-	)
 	(junction
 		(at 96.52 63.5)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0840d7fd-9203-46d2-9f3e-ade7b748c219")
-	)
-	(junction
-		(at 64.77 39.37)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "0ecdebfe-ffe6-4cd2-b661-9d54a95c2dad")
 	)
 	(junction
 		(at 74.93 74.93)
@@ -1481,16 +1463,6 @@
 	)
 	(wire
 		(pts
-			(xy 132.08 85.09) (xy 153.67 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2558a07f-d56e-45f9-9a85-fd3e9d529df2")
-	)
-	(wire
-		(pts
 			(xy 153.67 50.8) (xy 142.24 50.8)
 		)
 		(stroke
@@ -1611,16 +1583,6 @@
 	)
 	(wire
 		(pts
-			(xy 64.77 39.37) (xy 64.77 58.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5e556236-770b-4908-ac24-16c44320d99a")
-	)
-	(wire
-		(pts
 			(xy 109.22 69.85) (xy 96.52 69.85)
 		)
 		(stroke
@@ -1697,7 +1659,17 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "866ced32-30b1-4ce5-9844-dff1ea2d42a3")
+		(uuid "87fb84ed-de25-4e8d-89fa-dc15a15c1146")
+	)
+	(wire
+		(pts
+			(xy 132.08 85.09) (xy 153.67 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e4db32f-6e03-4c5a-b82d-1e0e7aef8782")
 	)
 	(wire
 		(pts
@@ -1791,26 +1763,6 @@
 	)
 	(wire
 		(pts
-			(xy 132.08 63.5) (xy 142.24 63.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c4050047-8021-42af-80ee-2dc3b0d4a91a")
-	)
-	(wire
-		(pts
-			(xy 64.77 66.04) (xy 64.77 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c421411a-0cfb-422d-a683-c7bd54f2ce9b")
-	)
-	(wire
-		(pts
 			(xy 132.08 50.8) (xy 132.08 53.34)
 		)
 		(stroke
@@ -1871,6 +1823,16 @@
 	)
 	(wire
 		(pts
+			(xy 142.24 63.5) (xy 132.08 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ec9086a4-ce14-4c35-8084-ae6696bcd2c8")
+	)
+	(wire
+		(pts
 			(xy 88.9 74.93) (xy 124.46 74.93)
 		)
 		(stroke
@@ -1919,16 +1881,6 @@
 		)
 		(uuid "2b9b5a54-6520-4046-af7c-fbb0315604a3")
 	)
-	(label "Vcc"
-		(at 57.15 39.37 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "421fbdd8-e317-4633-8244-99172cde0a48")
-	)
 	(label "OUT"
 		(at 142.24 50.8 0)
 		(effects
@@ -1971,7 +1923,7 @@
 				)
 			)
 		)
-		(property "Value" "4.4m"
+		(property "Value" "2.95m"
 			(at 102.87 53.34 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2051,7 +2003,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100p"
+		(property "Value" "36p"
 			(at 135.636 58.928 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2211,7 +2163,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100n"
+		(property "Value" "200n"
 			(at 143.51 45.7199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2275,7 +2227,7 @@
 		(at 153.67 71.12 180)
 		(unit 1)
 		(body_style 1)
-		(exclude_from_sim yes)
+		(exclude_from_sim no)
 		(in_bom no)
 		(on_board no)
 		(in_pos_files no)
@@ -2293,7 +2245,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "3"
+		(property "Value" "25"
 			(at 156.21 72.3899 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2355,7 +2307,6 @@
 	(symbol
 		(lib_id "Simulation_SPICE:VDC")
 		(at 57.15 62.23 0)
-		(mirror y)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2365,7 +2316,7 @@
 		(dnp no)
 		(uuid "75d56ab8-27b7-40f0-8d4d-e39292ec21d5")
 		(property "Reference" "V1"
-			(at 53.34 60.8301 0)
+			(at 60.96 60.8301 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2375,8 +2326,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "3"
-			(at 52.324 64.516 0)
+		(property "Value" "PULSE(0 3 0 10n 10n 1 2)"
+			(at 27.178 64.262 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2469,88 +2420,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 64.77 62.23 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "86cdf534-b530-45f7-8647-dc641158f7c8")
-		(property "Reference" "C6"
-			(at 68.58 60.9599 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "600n"
-			(at 68.58 63.4999 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
-			(at 65.7352 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 64.77 62.23 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 64.77 62.23 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ff39864f-205d-4749-a566-e78b41461144")
-		)
-		(pin "2"
-			(uuid "7b018759-4016-4eb1-9ac1-15fb7bff7817")
-		)
-		(instances
-			(project "Single_Stage_Transmitter"
-				(path "/2688bd9c-c39c-4a29-8195-973e7622281f"
-					(reference "C6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 85.09 74.93 90)
 		(unit 1)
@@ -2572,7 +2441,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "1k"
 			(at 85.09 71.12 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2653,7 +2522,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "180k"
+		(property "Value" "2.7M"
 			(at 77.47 60.9599 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2735,15 +2604,7 @@
 				(justify left)
 			)
 		)
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream:Simulaties/KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.kicad_sch
-		(property "Value" "5p"
-=======
 		(property "Value" "1n"
->>>>>>> Stashed changes:KiCad/Single_Stage_Transmitter/Single_Stage_Transmitter.kicad_sch
-=======
-		(property "Value" "10n"
->>>>>>> Stashed changes
 			(at 78.74 81.2799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2953,8 +2814,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.62p"
-			(at 105.41 71.374 90)
+		(property "Value" "0.52p"
+			(at 112.014 74.676 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3034,7 +2895,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2.3f"
+		(property "Value" "3.435f"
 			(at 114.554 52.578 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3196,7 +3057,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "220n"
+		(property "Value" "298n"
 			(at 143.51 58.4199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3297,7 +3158,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.mouser.be/nl/ProductDetail/KYOCERA-AVX/CX2016FB50000B0FZZH1?qs=Tc%252BHE9vUsnuQZt8Ft2974Q%3D%3D"
+		(property "Datasheet" ""
 			(at 113.03 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -3362,7 +3223,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "17.2p"
+		(property "Value" "12p"
 			(at 122.936 82.042 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3426,7 +3287,7 @@
 		(at 153.67 57.15 0)
 		(unit 1)
 		(body_style 1)
-		(exclude_from_sim yes)
+		(exclude_from_sim no)
 		(in_bom no)
 		(on_board no)
 		(in_pos_files no)
@@ -3443,7 +3304,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2p"
+		(property "Value" "3.3p"
 			(at 157.226 58.928 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -5,11 +5,10 @@
     {
       "analysis": "TRAN",
       "commands": [
-        ".tran 150p 600u 10u 150p",
+        ".tran 300p 600u 1u 300p uic",
         ".kicad adjustpaths",
         ".save all",
-        ".probe alli",
-        ".probe allp"
+        ".kicad esavenone"
       ],
       "dottedSecondary": true,
       "margins": {
@@ -33,21 +32,12 @@
         },
         {
           "color": "rgb(255, 127, 0)",
-          "cursor1": {
-            "position": 0.0001839530947109867,
-            "x_format": "3~s",
-            "y_format": "3~V"
-          },
-          "cursor2": {
-            "position": 0.00018395542133842248,
-            "x_format": "3~s",
-            "y_format": "3~V"
-          },
-          "cursorD": {
-            "x_format": "3~s",
-            "y_format": "3~V"
-          },
           "signal": "V(/OUT)",
+          "trace_type": 257
+        },
+        {
+          "color": "rgb(55, 126, 184)",
+          "signal": "V(Net-_C2-Pad1_)",
           "trace_type": 257
         }
       ]

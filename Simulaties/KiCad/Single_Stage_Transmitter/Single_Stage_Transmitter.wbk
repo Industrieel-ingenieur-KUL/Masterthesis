@@ -5,7 +5,7 @@
     {
       "analysis": "TRAN",
       "commands": [
-        ".tran 1.5n 4m 0 1.5n uic",
+        ".tran 500p 4m 0 500p uic",
         ".kicad adjustpaths",
         ".save all",
         ".probe alli",
@@ -33,21 +33,12 @@
         },
         {
           "color": "rgb(55, 126, 184)",
-          "cursor1": {
-            "position": 0.0004006380188501404,
-            "x_format": "3~s",
-            "y_format": "3~V"
-          },
-          "cursor2": {
-            "position": 0.00040064496183990684,
-            "x_format": "3~s",
-            "y_format": "3~V"
-          },
-          "cursorD": {
-            "x_format": "3~s",
-            "y_format": "3~V"
-          },
           "signal": "V(/OUT)",
+          "trace_type": 257
+        },
+        {
+          "color": "rgb(77, 175, 74)",
+          "signal": "V(Net-_C4-Pad1_)",
           "trace_type": 257
         }
       ]

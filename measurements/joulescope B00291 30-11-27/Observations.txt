@@ -3,3 +3,5 @@ The tag pulseerd met een periode van 350ms en gebruikt 2mA tijdens het zenden.
 Op de tag, bovenaan bij het crystal zitten de 2 bias weerstanden naast elkaar en de laad/ ontlaad capaciteit zit onderdaan met een decouple condensatoren tussen de voedingspads.De output stage heeft een tank circuit en een inductor aan de antenne. onder de transistor zit er een extra component, maar de werking ervan is nog niet duidelijk. 
 
 De inductor bij de antenne staat in serie ipv parrallel zoals mijn gebruikte schema, is gemakkelijker om mee te werken maar zorgt voor een serie loss door de ESR.
+
+De transistor is mogelijks een BFS20
